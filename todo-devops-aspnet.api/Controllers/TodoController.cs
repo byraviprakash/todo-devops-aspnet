@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 
-namespace devops_jenkins_aspnet_todo.api.Controllers
+namespace todo_devops_aspnet.api.Controllers
 {
     /// <summary>
     /// Self-contained ToDo feature: models, in-memory storage and endpoints all live in this controller.

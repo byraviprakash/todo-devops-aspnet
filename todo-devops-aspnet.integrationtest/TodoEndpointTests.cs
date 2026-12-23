@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
-using static devops_jenkins_aspnet_todo.api.Controllers.TodoController;
+using static todo_devops_aspnet.api.Controllers.TodoController;
 
-namespace devops_jenkins_aspnet_todo.integrationtest;
+namespace todo_devops_aspnet.integrationtest;
 
 public class TodoEndpointTests : IClassFixture<WebApplicationFactory<Program>>
 {

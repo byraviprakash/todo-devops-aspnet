@@ -1,6 +1,6 @@
-using devops_jenkins_aspnet_todo.api;
+using todo_devops_aspnet.api;
 
-namespace devops_jenkins_aspnet_todo.test;
+namespace todo_devops_aspnet.test;
 
 public class WeatherForecastTests
 {

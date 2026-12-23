@@ -1,4 +1,4 @@
-namespace devops_jenkins_aspnet_todo.api
+namespace todo_devops_aspnet.api
 {
     public class WeatherForecast
     {

@@ -1,0 +1,6 @@
+@todo_devops_aspnet.api_HostAddress = http://localhost:5246
+
+GET {{todo_devops_aspnet.api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
