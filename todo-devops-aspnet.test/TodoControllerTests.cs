@@ -1,8 +1,8 @@
-using devops_jenkins_aspnet_todo.api.Controllers;
+using todo_devops_aspnet.api.Controllers;
 using Microsoft.AspNetCore.Mvc;
-using static devops_jenkins_aspnet_todo.api.Controllers.TodoController;
+using static todo_devops_aspnet.api.Controllers.TodoController;
 
-namespace devops_jenkins_aspnet_todo.test;
+namespace todo_devops_aspnet.test;
 
 // The store is static and pre-seeded with SeedItems. Tests never modify seed items;
 // tests that mutate data create their own items and assert by id.

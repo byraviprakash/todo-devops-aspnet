@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="todo-devops-aspnet.api/todo-devops-aspnet.api.csproj" />
+  <Project Path="todo-devops-aspnet.integrationtest/todo-devops-aspnet.integrationtest.csproj" />
+  <Project Path="todo-devops-aspnet.test/todo-devops-aspnet.test.csproj" />
+</Solution>

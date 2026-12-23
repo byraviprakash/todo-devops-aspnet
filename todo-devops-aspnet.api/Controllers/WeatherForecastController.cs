@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace devops_jenkins_aspnet_todo.api.Controllers
+namespace todo_devops_aspnet.api.Controllers
 {
     [ApiController]
     [Route("[controller]")]

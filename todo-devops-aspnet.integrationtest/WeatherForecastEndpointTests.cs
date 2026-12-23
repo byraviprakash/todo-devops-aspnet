@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
-using devops_jenkins_aspnet_todo.api;
+using todo_devops_aspnet.api;
 using Microsoft.AspNetCore.Mvc.Testing;
 
-namespace devops_jenkins_aspnet_todo.integrationtest;
+namespace todo_devops_aspnet.integrationtest;
 
 public class WeatherForecastEndpointTests : IClassFixture<WebApplicationFactory<Program>>
 {
