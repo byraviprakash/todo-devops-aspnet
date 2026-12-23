@@ -17,7 +17,7 @@ public class TodoEndpointTests : IClassFixture<WebApplicationFactory<Program>>
     [Fact]
     public async Task GetAll_OnStartup_ReturnsSeedData()
     {
-        var response = await _client.GetAsync("/Todo");
+        var response = await _client.GetAsync("/api/to-do");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         var all = await response.Content.ReadFromJsonAsync<TodoItem[]>();
@@ -34,7 +34,7 @@ public class TodoEndpointTests : IClassFixture<WebApplicationFactory<Program>>
     {
         var seed = SeedItems[0];
 
-        var fetched = await _client.GetFromJsonAsync<TodoItem>($"/Todo/{seed.Id}");
+        var fetched = await _client.GetFromJsonAsync<TodoItem>($"/api/to-do/{seed.Id}");
 
         Assert.NotNull(fetched);
         Assert.Equal(seed.Id, fetched.Id);
@@ -46,23 +46,23 @@ public class TodoEndpointTests : IClassFixture<WebApplicationFactory<Program>>
     public async Task FullCrudFlow_Works()
     {
         // Create
-        var createResponse = await _client.PostAsJsonAsync("/Todo", new CreateTodoRequest("Integration item"));
+        var createResponse = await _client.PostAsJsonAsync("/api/to-do", new CreateTodoRequest("Integration item"));
         Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
         var created = await createResponse.Content.ReadFromJsonAsync<TodoItem>();
         Assert.NotNull(created);
         Assert.True(created.Id > SeedItems.Max(t => t.Id));
-        Assert.Equal($"/Todo/{created.Id}", createResponse.Headers.Location?.AbsolutePath);
+        Assert.Equal($"/api/to-do/{created.Id}", createResponse.Headers.Location?.AbsolutePath);
 
         // Read
-        var fetched = await _client.GetFromJsonAsync<TodoItem>($"/Todo/{created.Id}");
+        var fetched = await _client.GetFromJsonAsync<TodoItem>($"/api/to-do/{created.Id}");
         Assert.Equal(created, fetched);
 
-        var all = await _client.GetFromJsonAsync<TodoItem[]>("/Todo");
+        var all = await _client.GetFromJsonAsync<TodoItem[]>("/api/to-do");
         Assert.NotNull(all);
         Assert.Contains(all, t => t.Id == created.Id);
 
         // Update
-        var updateResponse = await _client.PutAsJsonAsync($"/Todo/{created.Id}", new UpdateTodoRequest("Updated", true));
+        var updateResponse = await _client.PutAsJsonAsync($"/api/to-do/{created.Id}", new UpdateTodoRequest("Updated", true));
         Assert.Equal(HttpStatusCode.OK, updateResponse.StatusCode);
         var updated = await updateResponse.Content.ReadFromJsonAsync<TodoItem>();
         Assert.NotNull(updated);
@@ -70,17 +70,17 @@ public class TodoEndpointTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.True(updated.IsCompleted);
 
         // Delete
-        var deleteResponse = await _client.DeleteAsync($"/Todo/{created.Id}");
+        var deleteResponse = await _client.DeleteAsync($"/api/to-do/{created.Id}");
         Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
 
-        var afterDelete = await _client.GetAsync($"/Todo/{created.Id}");
+        var afterDelete = await _client.GetAsync($"/api/to-do/{created.Id}");
         Assert.Equal(HttpStatusCode.NotFound, afterDelete.StatusCode);
     }
 
     [Fact]
     public async Task Create_WithEmptyTitle_ReturnsBadRequest()
     {
-        var response = await _client.PostAsJsonAsync("/Todo", new { title = "" });
+        var response = await _client.PostAsJsonAsync("/api/to-do", new { title = "" });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -88,7 +88,7 @@ public class TodoEndpointTests : IClassFixture<WebApplicationFactory<Program>>
     [Fact]
     public async Task Get_UnknownId_ReturnsNotFound()
     {
-        var response = await _client.GetAsync("/Todo/999999");
+        var response = await _client.GetAsync("/api/to-do/999999");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

@@ -10,7 +10,7 @@ namespace todo_devops_aspnet.api.Controllers
     /// for the lifetime of the process and are reset to the seed data on restart.
     /// </summary>
     [ApiController]
-    [Route("[controller]")]
+    [Route("api/to-do")]
     public class TodoController : ControllerBase
     {
         // ---------- Models ----------

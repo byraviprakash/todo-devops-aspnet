@@ -8,6 +8,11 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+// Browser origins allowed to call the API, from Cors:AllowedOrigins. None are allowed by default.
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+    policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()));
+
 var app = builder.Build();
 
 //// Configure the HTTP request pipeline.
@@ -30,6 +35,8 @@ app.MapScalarApiReference(options =>
 {
     options.WithTitle("ToDo API");
 });
+
+app.UseCors();
 
 app.UseAuthorization();
 
