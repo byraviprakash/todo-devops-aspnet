@@ -1,0 +1,127 @@
+# Deployment and Service for the ToDo API.
+# No namespace is set: choose one with `kubectl apply -n <namespace> -f k8s/`.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todo-devops-aspnet-api
+  labels:
+    app.kubernetes.io/name: todo-devops-aspnet-api
+    app.kubernetes.io/component: api
+spec:
+  # Keep at 1: todos are stored in process memory, so each replica would hold
+  # different data. Raise this only after moving storage to a database.
+  replicas: 1
+  revisionHistoryLimit: 5
+  # Mark the rollout as failed if the new pod is not ready in time
+  progressDeadlineSeconds: 180
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      # Start the new pod before stopping the old one, for no downtime.
+      # Both serve briefly during a rollout, and todos reset to the seed data.
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    # Immutable after creation
+    matchLabels:
+      app.kubernetes.io/name: todo-devops-aspnet-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: todo-devops-aspnet-api
+        app.kubernetes.io/component: api
+    spec:
+      # The app does not call the Kubernetes API
+      automountServiceAccountToken: false
+      # Covers the 5s preStop delay plus .NET's 30s default shutdown timeout
+      terminationGracePeriodSeconds: 40
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1654 # "app" user in the .NET base image
+        runAsGroup: 1654
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: todo-devops-aspnet-api
+          # For a remote cluster, use <registry>/todo-devops-aspnet:<version>.
+          # Use a new tag per build so rollouts and rollbacks work.
+          image: us-central1-docker.pkg.dev/practice-proj-514408/my-repo/my-api:3.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            # Browser origin allowed by CORS: no trailing slash. Replace with the
+            # real UI address when deployed; add more as __1, __2, ...
+            - name: Cors__AllowedOrigins__0
+              value: http://34.181.254.220
+          resources:
+            # Starting values: tune from real usage.
+            # No CPU limit, to avoid throttling; memory is capped.
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          # Up to 60s to start before the other probes begin
+          startupProbe:
+            httpGet:
+              path: /api/to-do
+              port: http
+            periodSeconds: 2
+            timeoutSeconds: 2
+            failureThreshold: 30
+          # Failing removes the pod from the Service without restarting it
+          readinessProbe:
+            httpGet:
+              path: /api/to-do
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          # Failing restarts the container, which loses its todos, so this only
+          # checks that the port accepts connections
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              # Let the Service stop routing here before shutdown begins
+              sleep:
+                seconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            # .NET writes diagnostics files to /tmp
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: todo-devops-aspnet-api-service
+  labels:
+    app.kubernetes.io/name: todo-devops-aspnet-api
+    app.kubernetes.io/component: api
+spec:
+  # Internal only. Use an Ingress/Gateway or type: LoadBalancer for outside access.
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: todo-devops-aspnet-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
